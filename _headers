@@ -1,0 +1,9 @@
+# Cloudflare Pages: 항상 서버에 확인(304 재검증)해서 index.html·worker.js·faq.html이 서로 다른 버전으로 섞이지 않게 함
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/faq.html
+  Cache-Control: no-cache
+/worker.js
+  Cache-Control: no-cache
