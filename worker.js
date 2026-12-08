@@ -1,7 +1,7 @@
 /* 백그라운드 처리 코드. Web Worker로 실행되고, 워커를 쓸 수 없으면 index.html이 <script>로 불러와 메인 스레드에서 실행(호환 모드) */
 (function(self){
 "use strict";
-const VERSION="2026-12-07b"; // index.html의 APP_VERSION과 같아야 함 (배포 때 둘 다 올릴 것)
+const VERSION="2026-12-08a"; // index.html의 APP_VERSION과 같아야 함 (배포 때 둘 다 올릴 것)
 const bmps=new Map();
 const cur={};
 let busy=0,pendingClose=[];

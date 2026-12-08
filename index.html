@@ -6,6 +6,8 @@
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" href="icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="canonical" href="https://detailcut.web-toolab.workers.dev/">
+<meta property="og:url" content="https://detailcut.web-toolab.workers.dev/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:site_name" content="쇼핑몰 상세페이지 이미지 분할기">
@@ -15,6 +17,7 @@
 <meta name="twitter:title" content="쇼핑몰 상세페이지 이미지 분할기">
 <meta name="twitter:description" content="긴 상세페이지 이미지를 스마트스토어·쿠팡·G마켓·옥션·11번가 규격에 맞게 자동으로 자르고 용량까지 줄여 ZIP으로 받는 무료 도구. 서버 업로드 없이 브라우저에서 처리합니다.">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "쇼핑몰 상세페이지 이미지 분할기", "description": "긴 상세페이지 이미지를 스마트스토어·쿠팡·G마켓·옥션·11번가 규격에 맞게 자동으로 자르고 용량까지 줄여 ZIP으로 받는 무료 도구. 서버 업로드 없이 브라우저에서 처리합니다.", "applicationCategory": "MultimediaApplication", "operatingSystem": "Web browser", "inLanguage": "ko", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "쇼핑몰 상세페이지 이미지 분할기", "url": "https://detailcut.web-toolab.workers.dev/"}</script>
 <title>상세페이지 이미지 자르기·분할기 - 스마트스토어·쿠팡·G마켓·옥션·11번가 규격 자동 | 쇼핑몰 상세페이지 이미지 분할기</title>
 <meta name="description" content="긴 상세페이지 이미지를 스마트스토어·쿠팡·G마켓·옥션·11번가 규격에 맞게 자동으로 자르고 용량까지 줄여 ZIP으로 받는 무료 도구. 서버 업로드 없이 브라우저에서 처리합니다.">
 <style>
@@ -302,7 +305,7 @@ a.tip{text-decoration:none}
 "use strict";
 (()=>{
 const $=s=>document.querySelector(s);
-const APP_VERSION='2026-12-07b'; // worker.js의 VERSION과 같아야 함. 배포 때마다 둘을 함께 올리면 옛 캐시가 새 파일과 섞이지 않아요
+const APP_VERSION='2026-12-08a'; // worker.js의 VERSION과 같아야 함. 배포 때마다 둘을 함께 올리면 옛 캐시가 새 파일과 섞이지 않아요
 const FEEDBACK_URL='mailto:feednbacknform@gmail.com'; // 문의 창구: 'mailto:주소' 또는 구글 폼 주소. 비어 있으면 '문의·오류 신고' 버튼이 숨겨져요
 const PRESETS=JSON.parse($('#presets').textContent);
 const S={tipClosed:false,zoom:1,zoomMax:1,applied:null,pending:null,histKey:'',redo:[],sources:[],gifs:[],offs:[],total:0,W:0,std:null,stdKey:'',analyzing:false,cands:[],guides:[],undo:[],out:[],ps:1,job:0,rev:0,nextId:1,busy:false};
@@ -971,7 +974,21 @@ function setupFeedback(){
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden){close();b.focus();}});
 }
 $('#verReload').onclick=()=>location.reload();
-initPresets();setupFeedback();S.applied=readApplied();setupGuideEvents();setupZoom();$('#sensV').textContent=$('#sens').value;$('#pv').style.display='none';
+/* 제어 패널 높이: 헤더 때문에 패널이 아래로 밀려 있는 동안에도 패널 끝(저장 버튼)이 화면 안에 들어오게, 패널의 현재 위치를 기준으로 계산 */
+function setupPanelFit(){
+  const a=document.querySelector('main>aside');let raf=0;
+  const fit=()=>{raf=0;
+    if(matchMedia('(max-width:900px)').matches){a.style.maxHeight='';return;}
+    const top=Math.max(12,a.getBoundingClientRect().top);
+    const avail=innerHeight-top-12;
+    a.style.maxHeight=a.scrollHeight<=avail+24?'none':Math.max(240,avail)+'px'; // 내용이 거의 다 들어가면(여백 몇 px 차이) 불필요한 안쪽 스크롤을 만들지 않음
+  };
+  const sched=()=>{if(!raf)raf=requestAnimationFrame(fit);};
+  addEventListener('scroll',sched,{passive:true});addEventListener('resize',sched);
+  if(typeof ResizeObserver!=='undefined'){const ro=new ResizeObserver(sched);ro.observe(document.body);ro.observe(a);} // 헤더가 줄바꿈되거나 안내 줄이 생겨 위치가 바뀔 때, 패널 내용이 늘어날 때(일괄 출력·고급 설정 펼침)
+  fit();
+}
+initPresets();setupFeedback();S.applied=readApplied();setupGuideEvents();setupZoom();setupPanelFit();$('#sensV').textContent=$('#sens').value;$('#pv').style.display='none';
 // 테스트·디버깅용 노출 (앱 동작에는 영향 없음)
 Object.assign(window,{APP_VERSION,feedbackInfo,S,isSafe,pushUndo,changed,undo,redo,snap,cfg,runExport,downloadZip,addFiles,autoSplitFor,cleanName});
 })();
